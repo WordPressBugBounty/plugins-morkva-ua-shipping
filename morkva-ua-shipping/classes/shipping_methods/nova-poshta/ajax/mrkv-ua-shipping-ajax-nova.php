@@ -293,6 +293,12 @@ if (!class_exists('MRKV_UA_SHIPPING_AJAX_NOVA'))
 					wp_send_json_error(__('You are not allowed to edit this order.', 'mrkv-ua-shipping'), 403);
 				}
 			}
+			# No city chosen (or a broken ref): nothing to search, neither the proxy nor Nova Poshta is asked
+			if (!preg_match('/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i', $city_ref)) {
+				echo wp_json_encode(array());
+				wp_die();
+			}
+
 			$search_by        = isset($_POST['search_by']) ? sanitize_text_field(wp_unslash($_POST['search_by'])) : '';
 			$default_type     = isset($_POST['default_content']) ? sanitize_text_field(wp_unslash($_POST['default_content'])) : '';
 			$page  = isset($_POST['page']) ? absint($_POST['page']) : 1;
@@ -906,12 +912,19 @@ if (!class_exists('MRKV_UA_SHIPPING_AJAX_NOVA'))
 		        wp_die();
 		    }
 
+			$city_ref = isset($_POST['ref']) ? sanitize_text_field(wp_unslash($_POST['ref'])) : '';
+
+			# Without a city Nova Poshta answers with streets of other cities
+			if (!preg_match('/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i', $city_ref)) {
+				echo wp_json_encode(array());
+				wp_die();
+			}
+
 			$mrkv_object_nova_poshta = new MRKV_UA_SHIPPING_API_NOVA_POSHTA(get_option('nova-poshta_m_ua_settings'));
 
 			$key_search = isset($_POST['name']) ? sanitize_text_field(wp_unslash($_POST['name'])) : '';
 			$quote_symbols = ['‘', '’', '“', '”', '`', '´', '"', '‹', '›', '«', '»', 'ʼ', 'ʹ', 'ʺ', 'ʽ', 'ʻ', 'ʿ', 'ˈ', 'ˊ', 'ˋ', 'ˌ', 'ˍ', 'ˎ', 'ˏ', 'ˑ', '˒', '˓', '˘', '˙', '˚', '˜', '˝'];
 			$key_search = str_replace($quote_symbols, "'", $key_search);
-			$city_ref = isset($_POST['ref']) ? sanitize_text_field(wp_unslash($_POST['ref'])) : '';
 
 			$mrkv_ua_shipping_args = array(
 	            'apiKey' => $mrkv_object_nova_poshta->get_api_key(),

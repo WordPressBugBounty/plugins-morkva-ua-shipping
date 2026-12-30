@@ -145,6 +145,12 @@ jQuery(window).on('load', function()
 
 			var city_ref = jQuery('#nova-poshta_m_ua_settings_sender_city_ref').val();
 
+			if(!city_ref)
+			{
+				response([{ value: 'none', label: mrkv_ua_ship_helper.choose_city_first }]);
+				return;
+			}
+
 	        jQuery.ajax({
 	            type: 'POST',
 	            url: mrkv_ua_ship_helper.ajax_url,
@@ -188,6 +194,12 @@ jQuery(window).on('load', function()
 		source: function (request, response) {
 
 			var city_ref = jQuery('#nova-poshta_m_ua_settings_sender_city_ref').val();
+
+			if(!city_ref)
+			{
+				response([{ value: 'none', label: mrkv_ua_ship_helper.choose_city_first }]);
+				return;
+			}
 
 	        jQuery.ajax({
 	            type: 'POST',
